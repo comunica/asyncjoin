@@ -38,7 +38,6 @@ class SymmetricHashJoin extends AsyncIterator
         this.left.on('error', (error) => this.destroy(error));
         this.right.on('error', (error) => this.destroy(error));
 
-        // An input without budget left only makes this readable again once the budget is reset
         this.left.on('readable', () => { if (this.leftBudget > 0) this.readable = true; });
         this.right.on('readable', () => { if (this.rightBudget > 0) this.readable = true; });
 
