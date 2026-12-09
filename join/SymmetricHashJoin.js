@@ -8,8 +8,7 @@ class SymmetricHashJoin extends AsyncIterator
     {
         super();
 
-        // Bounds how many items are read from each input per task,
-        // so that a single read call can not drain the inputs while looking for a match.
+        // Limits how many items can be read from each input per task.
         this.maxInputReadsPerTask = Math.max(options.maxInputReadsPerTask ?? 64, 1);
         this.leftBudget = this.maxInputReadsPerTask;
         this.rightBudget = this.maxInputReadsPerTask;
