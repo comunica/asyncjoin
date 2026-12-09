@@ -1,12 +1,18 @@
 
-let AsyncIterator = require('asynciterator').AsyncIterator;
+const { AsyncIterator, scheduleTask } = require('asynciterator');
 
 // https://en.wikipedia.org/wiki/Symmetric_Hash_Join
 class SymmetricHashJoin extends AsyncIterator
 {
-    constructor (left, right, funHash, funJoin)
+    constructor (left, right, funHash, funJoin, options = {})
     {
         super();
+
+        // Limits how many items can be read from each input per task.
+        this.maxInputReadsPerTask = Math.max(options.maxInputReadsPerTask ?? 64, 1);
+        this.leftBudget = this.maxInputReadsPerTask;
+        this.rightBudget = this.maxInputReadsPerTask;
+        this.budgetResetScheduled = false;
 
         this.left  = left;
         this.right = right;
@@ -32,8 +38,8 @@ class SymmetricHashJoin extends AsyncIterator
         this.left.on('error', (error) => this.destroy(error));
         this.right.on('error', (error) => this.destroy(error));
 
-        this.left.on('readable', () => this.readable = true);
-        this.right.on('readable', () => this.readable = true);
+        this.left.on('readable', () => { if (this.leftBudget > 0) this.readable = true; });
+        this.right.on('readable', () => { if (this.rightBudget > 0) this.readable = true; });
 
         // this needs to be here since it's possible the left/right streams only get ended after there are no more results left
         this.left.on ('end', () => { if (!this.hasResults()) this._end(); });
@@ -55,6 +61,30 @@ class SymmetricHashJoin extends AsyncIterator
         this.leftMap = null;
         this.rightMap = null;
         this.matches = null;
+    }
+
+    _readInput (fromLeft)
+    {
+        if ((fromLeft ? this.leftBudget : this.rightBudget) <= 0)
+            return null;
+        let item = fromLeft ? this.left.read() : this.right.read();
+        if (item !== null && (fromLeft ? --this.leftBudget : --this.rightBudget) <= 0)
+            this._scheduleBudgetReset();
+        return item;
+    }
+
+    _scheduleBudgetReset ()
+    {
+        if (this.budgetResetScheduled)
+            return;
+        this.budgetResetScheduled = true;
+        scheduleTask(() =>
+        {
+            this.budgetResetScheduled = false;
+            this.leftBudget = this.maxInputReadsPerTask;
+            this.rightBudget = this.maxInputReadsPerTask;
+            this.readable = true;
+        });
     }
 
     _end ()
@@ -85,7 +115,7 @@ class SymmetricHashJoin extends AsyncIterator
             // try both streams if the first one has no value
             for (let i = 0; i < 2; ++i)
             {
-                item = this.usedLeft ? this.right.read() : this.left.read();
+                item = this._readInput(!this.usedLeft);
                 this.usedLeft = !this.usedLeft; // try other stream next time
 
                 // found a result, no need to check the other stream this run

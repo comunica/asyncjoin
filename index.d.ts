@@ -25,9 +25,15 @@ export class NestedLoopJoin<L, R, T> extends MultiTransformIterator<L, T>
     _createTransformer(leftItem: L): SimpleTransformIterator<L, T>;
 }
 
+export interface SymmetricHashJoinOptions
+{
+    // Maximum number of items read from each input per task (default 64), Infinity for no limit
+    maxInputReadsPerTask?: number;
+}
+
 export class SymmetricHashJoin<S, H, T> extends AsyncIterator<T>
 {
-    constructor(left: AsyncIterator<S>, right: AsyncIterator<S>, funHash: (entry: S) => H, funJoin: (left: S, right: S) => T);
+    constructor(left: AsyncIterator<S>, right: AsyncIterator<S>, funHash: (entry: S) => H, funJoin: (left: S, right: S) => T, options?: SymmetricHashJoinOptions);
     protected hasResults(): boolean;
     close(): void;
     read(): T;
