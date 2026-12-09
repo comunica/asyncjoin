@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v2.1.0"></a>
+## [v2.1.0](https://github.com/comunica/asyncjoin/compare/v2.0.1...v2.1.0) - 2026-12-09
+
+### Added
+* [Limit how many times SymmetricHashJoin can read per task (#26)](https://github.com/comunica/asyncjoin/commit/e078acb2b4ada2aade9162d5ac11b67db659124c)
+
 <a name="v2.0.1"></a>
 ## [v2.0.1](https://github.com/comunica/asyncjoin/compare/v2.0.0...v2.0.1) - 2026-10-26
 
