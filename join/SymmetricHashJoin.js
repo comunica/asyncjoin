@@ -42,8 +42,8 @@ class SymmetricHashJoin extends AsyncIterator
         this.right.on('readable', () => { if (this.rightBudget > 0) this.readable = true; });
 
         // this needs to be here since it's possible the left/right streams only get ended after there are no more results left
-        this.left.on ('end', () => { if (!this.hasResults()) this._end(); });
-        this.right.on('end', () => { if (!this.hasResults()) this._end(); });
+        this.left.on ('end', () => { if (!this.hasResults()) this.close(); });
+        this.right.on('end', () => { if (!this.hasResults()) this.close(); });
     }
 
     hasResults()
@@ -109,7 +109,7 @@ class SymmetricHashJoin extends AsyncIterator
             }
 
             if (!this.hasResults())
-                this._end();
+                this.close();
 
             let item = null;
             // try both streams if the first one has no value

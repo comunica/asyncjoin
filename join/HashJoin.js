@@ -45,7 +45,7 @@ class HashJoin extends AsyncIterator
             }
 
             this.right.on('readable', () => this.readable = true);
-            this.right.on('end', () => { if (!this.hasResults()) this._end(); });
+            this.right.on('end', () => { if (!this.hasResults()) this.close(); });
         }
     }
 
@@ -77,7 +77,7 @@ class HashJoin extends AsyncIterator
 
             if (this.rightUnused)
             {
-                this._end();
+                this.close();
                 return null;
             }
 
@@ -91,7 +91,7 @@ class HashJoin extends AsyncIterator
             }
 
             if (!this.hasResults())
-                this._end();
+                this.close();
 
             this.match = this.right.read();
 
