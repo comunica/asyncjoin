@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v2.1.1"></a>
+## [v2.1.1](https://github.com/comunica/asyncjoin/compare/v2.1.0...v2.1.1) - 2026-12-22
+
+### Fixed
+* [Fix hash joins never ending within a UnionIterator](https://github.com/comunica/asyncjoin/commit/f71496b09ec980d65683788071575c41b30f2813)
+
 <a name="v2.1.0"></a>
 ## [v2.1.0](https://github.com/comunica/asyncjoin/compare/v2.0.1...v2.1.0) - 2026-12-09
 
